@@ -11,7 +11,7 @@ with dancers and the whole street sings.
 
 Look closely at the puddles. Someone is standing in them who is not standing in the street.
 
-**Play:** `<GitHub Pages URL here>`
+**Play:** https://papicococo.github.io/after-rain-lantern-party/
 
 ## Controls
 

@@ -136,3 +136,24 @@ h1 small { display: block; font-size: .42em; color: #9fb0e8; letter-spacing: .35
 #end-card2 { border-color: #9fe4ff; box-shadow: 0 0 34px rgba(120, 210, 255, .35); }
 #end-card2 h2 { color: #bff0ff; }
 #game { transition: none; transform-origin: 50% 50%; }
+
+/* demo mode (?demo=1) for the submission video */
+body.demo, body.demo #game { cursor: none; }
+#demo-cap {
+  position: absolute; left: 50%; bottom: 76px; transform: translate(-50%, 10px); z-index: 4;
+  text-align: center; opacity: 0; transition: opacity .6s, transform .6s; pointer-events: none;
+  width: min(92vw, 900px); text-shadow: 0 2px 6px #000, 0 0 18px rgba(0, 0, 0, .8);
+}
+#demo-cap.show { opacity: 1; transform: translate(-50%, 0); }
+#demo-cap .l1 { font-size: clamp(18px, 2.6vw, 30px); font-weight: 700; color: #fff4dc; letter-spacing: .01em; }
+#demo-cap .l2 { font-size: clamp(14px, 1.7vw, 20px); color: #ffcf8a; margin-top: 4px; }
+#demo-kiro {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; padding: 6vh 8vw; background: rgba(4, 4, 14, .9); animation: rise 1s ease-out;
+}
+#demo-kiro h2 { margin: 0 0 18px; font-size: clamp(30px, 4.4vw, 54px); color: #ffcf6b; text-shadow: 0 0 22px rgba(255, 140, 50, .5); }
+#demo-kiro ul { margin: 0; padding-left: 1.2em; max-width: 980px; font-size: clamp(15px, 1.8vw, 22px); line-height: 1.6; }
+#demo-kiro li { margin-bottom: 8px; }
+#demo-kiro code { color: #9fe4ff; }
+#demo-kiro p { margin: 14px 0 0; font-size: clamp(14px, 1.6vw, 20px); opacity: .85; }
+#demo-kiro .url { color: #ffb04a; letter-spacing: .03em; }

@@ -19,9 +19,9 @@ Light five jack-o'-lanterns in a rain-soaked alley and build one song, and one p
 
 ## Links
 
-- Play: `<GitHub Pages URL>`
-- Code: `<GitHub repository URL>`
-- Video: `<YouTube URL>`
+- Play: https://papicococo.github.io/after-rain-lantern-party/
+- Code: https://github.com/papicococo/after-rain-lantern-party
+- Video: https://youtu.be/V0ilWuADCjQ
 
 ---
 
@@ -141,8 +141,13 @@ html5, css3, javascript, web-audio-api, canvas, kiro
 
 ## Demo video plan (under 3 minutes)
 
-Record in Chrome at 1920x1080 with sound on. Do not add any outside music; the game's own audio
-is the soundtrack.
+**Easiest way:** open https://papicococo.github.io/after-rain-lantern-party/?demo=1 in Chrome,
+press F11 for full screen, start recording (Windows: Win + Alt + R), then click Start.
+The game plays itself for about 2.5 minutes with English captions and ends on a
+"Built with Kiro" card. Stop recording on that card.
+
+Record at 1920x1080 with sound on. Do not add any outside music; the game's own audio
+is the soundtrack. The table below is what the demo shows, if you prefer to record by hand.
 
 | Time | Show | Say / caption |
 | --- | --- | --- |

@@ -5,6 +5,7 @@
   const WW = WD.W, WH = WD.H;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const $ = id => document.getElementById(id);
+  const T = (k, v) => AR.I18N.t(k, v);
 
   // HD-2D pipeline: pixel layers are rendered at low resolution and scaled up with
   // nearest-neighbour; light, bloom, depth of field and haze are composed at display resolution.
@@ -263,7 +264,7 @@
     if (!pk || pk.lit) return; // never count the same light twice
     if (pk.big && G.litCount < 4) {
       pk.fizzT = G.gt;
-      showCaption(pk.place, 'まだ灯らない。路地の灯りがあと ' + (4 - G.litCount) + ' つ');
+      showCaption(T('pk4.place'), T('cap.locked', { n: 4 - G.litCount }));
       return;
     }
     pk.lit = true; pk.litT = G.gt; G.litCount++;
@@ -277,7 +278,7 @@
     }
     let k = 0;
     for (const w of G.windows) if (w.owner === pk.id) w.litAt = G.gt + 0.15 + (k++) * 0.18;
-    showCaption(pk.place, pk.who);
+    showCaption(T('pk' + pk.id + '.place'), T('pk' + pk.id + '.who'));
     $('lit-count').textContent = G.litCount;
     // the child in the puddles follows the newest light (and ends at the dark alley)
     moveWaterChild(pk.big ? 'finale' : pk.id, pk.big ? 0.6 : 1.6);
@@ -324,10 +325,10 @@
       Object.assign(G.wc, { x: s.x + 6, y: s.y - 6, a: 1, next: null, fade: 1, path: [{ x: 388, y: 100 }, { x: 394, y: P6.y + 8 }] });
       p.x = s.x - 6; p.y = s.y - 2;
       setTrack(6, null); tracks[6].hidden = false;
-      showCaption('水の中の路地', '暗かったはずの路地に、青い灯りが続いている');
+      showCaption(T('cap.mirror.place'), T('cap.mirror'));
     } else {
       Object.assign(G.wc, spotPos('finale'), { path: null, fade: 1 });
-      showCaption(G.p6.lit ? '路地' : '水たまり', G.p6.lit ? '路地は暗いまま。でも水の中には、灯りが映っている' : '水の中の子が、まだ待っている');
+      showCaption(T(G.p6.lit ? 'cap.back.place' : 'cap.wait.place'), T(G.p6.lit ? 'cap.back' : 'cap.wait'));
     }
     G.pulse = { t: G.gt, big: true };
   }
@@ -336,7 +337,7 @@
     M.requestLayer(6); setTrack(6, 'pending');
     ring(P6.x, P6.y - 5, '#c8f0ff', 70, 0.9); burst(P6.x, P6.y - 6, '#e0f8ff', 24);
     burst(G.wc.x, G.wc.y - 10, '#e0f8ff', 10);
-    showCaption('6つ目の灯り', 'ずっと聴いていた子が、最後の音を重ねる');
+    showCaption(T('cap.p6.place'), T('cap.p6'));
     G.end2At = G.gt + M.BAR * 4;
   }
   function dance() {
@@ -396,14 +397,14 @@
     if (layer === 7) {
       // the whole street starts singing
       for (const r of G.residents) if (r.crowd) { r.entryT = G.gt; burst(r.x, r.y - 14, '#fff1c0', 4); }
-      showCaption('路地', '隠れていた住人たちも、一緒に歌いだした');
+      showCaption(T('cap.sing.place'), T('cap.sing'));
       return;
     }
     if (layer === 5) startHomecoming();
     const pk = G.pumpkins[layer - 1];
     ring(pk.x, pk.y - pk.h / 2, '#ffe9b0', layer === 5 ? 90 : 48, 0.8);
     for (const r of G.residents) if (r.group === layer - 1 || layer === 5) r.entryT = G.gt;
-    if (layer === 5) { G.sweep = { t0: G.gt, dur: M.BAR * 4 }; showCaption('サビ', '路地ぜんぶが、ひとつの曲になった'); }
+    if (layer === 5) { G.sweep = { t0: G.gt, dur: M.BAR * 4 }; showCaption(T('cap.chorus.place'), T('cap.chorus')); }
   }
 
   // ---------- music events → visuals ----------
@@ -458,6 +459,7 @@
   let lastInput = 'key';
   function update(dt) {
     G.gt += dt;
+    demoTick(dt);
     const p = G.player;
     let ix = 0, iy = 0;
     if (G.started) {
@@ -472,7 +474,7 @@
     const len = Math.hypot(ix, iy);
     const ox = p.x, oy = p.y;
     if (len > 0) {
-      const sp = 56 * dt / len;
+      const sp = (demo ? 86 : 56) * dt / len;
       const nx = p.x + ix * sp, ny = p.y + iy * sp;
       if (walkable(nx, p.y)) p.x = nx;
       if (walkable(p.x, ny)) p.y = ny;
@@ -572,7 +574,7 @@
     // the puddle world: candles light as you walk deeper into the alley
     if (G.inMirror) MCANDLES.forEach((m, i) => { if (G.mcLit[i] < 0 && G.player.y < m[1] + 30 && G.player.x > 360 && G.player.x < 416) { G.mcLit[i] = G.gt; M.hit(true); } });
     if (G.p6.lit) G.sideEye = 0;
-    if (G.p6.lit && !G.end2Shown && G.end2At !== null && G.gt > G.end2At) { G.end2Shown = true; $('end-card2').hidden = false; }
+    if (G.p6.lit && !G.end2Shown && G.end2At !== null && G.gt > G.end2At) { G.end2Shown = true; if (!demo) $('end-card2').hidden = false; }
 
     for (const b of G.bulbs) b.flash = Math.max(0, b.flash - dt * 3);
     updateWaterChild(dt);
@@ -1358,7 +1360,11 @@
     const special = G.started && !G.flip ? (canDive() ? (G.inMirror ? 'out' : 'in') : nearP6() ? 'p6' : null) : null;
     if (special) {
       const at = special === 'p6' ? { x: P6.x, y: P6.y - 16 } : { x: G.player.x, y: G.player.y - 22 };
-      const txt = { in: ['Space で水たまりをのぞく', 'タップ「のぞく」で水たまりをのぞく', 'のぞく'], out: ['Space で水の外へ戻る', '「戻る」で水の外へ', '戻る'], p6: ['Space で灯す', 'タップで灯す', '灯す'] }[special];
+      const txt = {
+        in: [T('p.in.key'), T('p.in.touch'), T('act.look')],
+        out: [T('p.out.key'), T('p.out.touch'), T('act.back')],
+        p6: [T('p.light.key'), T('p.light.touch'), T('act.light')]
+      }[special];
       const rect = cvs.getBoundingClientRect();
       promptEl.textContent = touch0 ? txt[1] : txt[0];
       promptEl.classList.remove('locked');
@@ -1369,7 +1375,7 @@
     } else if (pk) {
       const locked = pk.big && G.litCount < 4;
       const touch = lastInput === 'touch';
-      promptEl.textContent = locked ? 'あと ' + (4 - G.litCount) + ' つ灯すと点けられる' : (touch ? 'タップで灯す' : 'Space で灯す');
+      promptEl.textContent = locked ? T('p.locked', { n: 4 - G.litCount }) : T(touch ? 'p.light.touch' : 'p.light.key');
       promptEl.classList.toggle('locked', locked);
       const rect = cvs.getBoundingClientRect();
       promptEl.style.left = rect.left + (pk.x - G.cam.x) * (rect.width / VW) + 'px';
@@ -1377,28 +1383,28 @@
       promptEl.classList.add('show');
       actBtn.hidden = !touch;
       actBtn.classList.toggle('locked', locked);
-      actBtn.textContent = locked ? 'あと' + (4 - G.litCount) : '灯す';
+      actBtn.textContent = locked ? T('act.more', { n: 4 - G.litCount }) : T('act.light');
     } else if (G.finale && G.started && !G.sweep) {
       // after the finale: invite the player to dance on the beat
       const touch = lastInput === 'touch', p = G.player, rect = cvs.getBoundingClientRect();
       const fresh = G.gt - (G.comboT || -9) < 1.2;
-      promptEl.textContent = fresh && G.combo > 0 ? '♪ ぴったり ×' + G.combo : (touch ? '「踊る」で一緒に踊る' : 'Space で一緒に踊る（拍に合わせて）');
+      promptEl.textContent = fresh && G.combo > 0 ? T('p.combo', { n: G.combo }) : T(touch ? 'p.dance.touch' : 'p.dance.key');
       promptEl.classList.remove('locked');
       promptEl.style.left = rect.left + (p.x - G.cam.x) * (rect.width / VW) + 'px';
       promptEl.style.top = rect.top + (p.y - 22 - G.cam.y) * (rect.height / VH) + 'px';
       promptEl.classList.add('show');
-      actBtn.hidden = !touch; actBtn.classList.remove('locked'); actBtn.textContent = '踊る';
+      actBtn.hidden = !touch; actBtn.classList.remove('locked'); actBtn.textContent = T('act.dance');
     } else { promptEl.classList.remove('show'); actBtn.hidden = true; }
     // the part you are about to add can already be faintly heard: show it on its slot
     for (let i = 1; i < 6; i++) tracks[i].style.setProperty('--near', (i === G.nearI ? G.nearA : 0).toFixed(2));
   }
-  function showEnd() { G.endShown = true; $('end-card').hidden = false; }
+  function showEnd() { G.endShown = true; if (!document.body.classList.contains('demo')) $('end-card').hidden = false; }
 
   // volume
-  const VOLS = [{ v: 0.9, t: '音: 大' }, { v: 0.35, t: '音: 小' }, { v: 0, t: '音: なし' }];
+  const VOLS = [{ v: 0.9, k: 'vol.loud' }, { v: 0.35, k: 'vol.quiet' }, { v: 0, k: 'vol.off' }];
   let volIdx = 0;
   try { volIdx = clamp(parseInt(localStorage.getItem('arlp-vol') || '0', 10) || 0, 0, 2); } catch (e) { /* private mode */ }
-  function applyVol() { M.setVolume(VOLS[volIdx].v); $('vol-btn').textContent = VOLS[volIdx].t; }
+  function applyVol() { M.setVolume(VOLS[volIdx].v); $('vol-btn').textContent = T(VOLS[volIdx].k); }
   function cycleVol() { volIdx = (volIdx + 1) % 3; try { localStorage.setItem('arlp-vol', String(volIdx)); } catch (e) { /* ignore */ } M.unlock(); applyVol(); }
   applyVol();
 
@@ -1470,6 +1476,7 @@
   $('start-btn').addEventListener('click', e => { e.currentTarget.blur(); startGame(); });
   $('title-screen').addEventListener('pointerdown', e => { if (e.target.id !== 'start-btn') startGame(); });
   $('vol-btn').addEventListener('click', e => { cycleVol(); e.currentTarget.blur(); });
+  $('lang-btn').addEventListener('click', e => { AR.I18N.set(AR.I18N.lang === 'ja' ? 'en' : 'ja'); applyVol(); e.currentTarget.blur(); });
   actBtn.addEventListener('click', e => { action(); e.currentTarget.blur(); });
   $('stay-btn').addEventListener('click', () => { $('end-card').hidden = true; });
   $('restart-btn').addEventListener('click', resetGame);
@@ -1489,6 +1496,95 @@
     if (qs.has('mirror')) { G.flip = { t0: G.gt, toMirror: true, swapped: true }; swapWorld(); G.flip = null; }
     if (qs.has('mirror') && qs.has('mx')) { G.player.x = +qs.get('mx'); G.player.y = +qs.get('my'); snapCamera(); }
     if (qs.has('p6')) { G.inMirror = true; lightP6(); G.p6.litT -= 2; }
+  }
+
+  // ---------- demo mode (?demo=1): the game plays itself for the submission video ----------
+  // Press はじめる (so audio is allowed), start screen recording, and it runs about 2.5 minutes.
+  let demo = null, demoPath = [];
+  const demoCap = document.createElement('div'); demoCap.id = 'demo-cap';
+  demoCap.innerHTML = '<div class="l1"></div><div class="l2"></div>';
+  $('app').appendChild(demoCap);
+  const kiroCard = document.createElement('div'); kiroCard.id = 'demo-kiro'; kiroCard.hidden = true;
+  kiroCard.innerHTML = '<h2>Built with Kiro</h2><ul>' +
+    '<li>One detailed brief &rarr; a full game: Kiro planned the architecture, wrote every file and iterated with us feature by feature.</li>' +
+    '<li>Kiro checked its own work in a real browser: headless Chrome screenshots of any game state, plus an on-page error log.</li>' +
+    '<li>An automated timing test proves every part joins exactly on a bar head and is never added twice.</li>' +
+    '<li>Steering docs in <code>.kiro/steering</code> hold the rules every request follows: story order, lights never go out, the dark alley, no jump scares.</li>' +
+    '</ul><p>Every pixel and every sound is generated in code. No asset files.</p>' +
+    '<p class="url">papicococo.github.io/after-rain-lantern-party</p>';
+  $('app').appendChild(kiroCard);
+  let capTimer2 = 0;
+  function showDemoCap(a, b) {
+    demoCap.querySelector('.l1').textContent = a;
+    demoCap.querySelector('.l2').textContent = b || '';
+    demoCap.classList.add('show');
+    clearTimeout(capTimer2);
+    capTimer2 = setTimeout(() => demoCap.classList.remove('show'), 5200);
+  }
+  const step = {
+    cap: (a, b) => ({ begin: () => showDemoCap(a, b), tick: () => true }),
+    wait: s => ({ tick: () => demo.t >= s }),
+    waitFor: (fn, max) => ({ tick: () => fn() || demo.t > max }),
+    walk: pts => ({
+      begin: () => { demoPath = pts.map(p => ({ x: p[0], y: p[1] })); G.target = null; },
+      tick: () => { if (!G.target && demoPath.length) { G.target = demoPath.shift(); G.stuckT = 0; } return !G.target && !demoPath.length; }
+    }),
+    light: i => ({ begin: () => tryLight(G.pumpkins[i]), tick: () => true }),
+    dive: () => ({ begin: () => dive(), tick: () => !G.flip && demo.t > 0.2 }),
+    p6: () => ({ begin: () => lightP6(), tick: () => true }),
+    dance: n => ({
+      begin: () => { demo.n = 0; demo.lastB = null; },
+      tick: () => {
+        const b = M.beat(), nb = Math.round(b);
+        if (Math.abs(b - nb) < 0.07 && nb !== demo.lastB) { demo.lastB = nb; dance(); demo.n++; }
+        return demo.n >= n;
+      }
+    }),
+    kiro: () => ({ begin: () => { kiroCard.hidden = false; demoCap.classList.remove('show'); }, tick: () => false })
+  };
+  const DEMO_SCRIPT = [
+    step.cap('After the rain, the alley looks empty.', 'Only the drips are playing.'), step.wait(4),
+    step.cap('Walk toward a pumpkin and you can already hear its part, muffled.'),
+    step.walk([[80, 140], [128, 134]]), step.wait(1.2),
+    step.light(0), step.cap('Light it: the residents appear at once.', 'Their part joins the song on the next bar.'),
+    step.waitFor(() => M.isActive(1), 4), step.wait(3),
+    step.walk([[268, 133]]), step.light(1), step.cap('A witch clinks glasses: the melody.'),
+    step.waitFor(() => M.isActive(2), 4), step.wait(2.5),
+    step.cap('Every puddle is a mirror.', 'Look closely: someone stands only in the water.'),
+    step.walk([[300, 146], [536, 146], [536, 138]]), step.light(2), step.cap('Ghosts share candy and hum.'),
+    step.waitFor(() => M.isActive(3), 4), step.wait(2.5),
+    step.walk([[600, 150], [674, 154]]), step.light(3), step.cap('A pumpkin-head band adds the bass.'),
+    step.waitFor(() => M.isActive(4), 4), step.wait(2.5),
+    step.cap('Four lights, one song. The plaza is waiting.'),
+    step.walk([[760, 150], [840, 176], [880, 170]]), step.wait(0.5),
+    step.light(4), step.cap('Light the fifth...'),
+    step.waitFor(() => M.section === 'chorus', 5),
+    step.cap('...and the whole town joins the chorus.', 'Every window dances. Hidden neighbours step out and sing.'),
+    step.wait(1), step.waitFor(() => !G.sweep, 14), step.wait(1.5),
+    step.cap('Dance on the beat, and the lights answer.'), step.dance(8), step.wait(1),
+    step.cap('One alley stayed dark all game.', 'The child from the puddles is waiting in front of it.'),
+    step.walk([[760, 150], [600, 146], [398, 140], [396, 131]]), step.wait(1.5),
+    step.dive(), step.cap('Inside the water, the dark alley is lit.', 'Rain falls upward.'),
+    step.walk([[388, 112], [388, 80], [388, 57]]), step.wait(0.8),
+    step.p6(), step.cap('A sixth light adds a music-box echo...'),
+    step.waitFor(() => M.isActive(6), 4), step.wait(0.5),
+    step.cap('...and the song turns from minor to major.'), step.wait(7),
+    step.walk([[388, 112], [396, 131]]), step.wait(0.5), step.dive(),
+    step.cap('Back outside, the alley is still dark,', 'but its puddle keeps the blue light.'), step.wait(6),
+    step.kiro()
+  ];
+  function demoTick(dt) {
+    if (!demo || !G.started) return;
+    const st = DEMO_SCRIPT[demo.i];
+    if (!st) return;
+    if (!demo.began) { demo.began = true; demo.t = 0; if (st.begin) st.begin(); }
+    demo.t += dt;
+    if (st.tick()) { demo.i++; demo.began = false; }
+  }
+  if (new URLSearchParams(location.search).has('demo')) {
+    demo = { i: 0, began: false, t: 0 };
+    document.body.classList.add('demo');
+    volIdx = 0;
   }
 
   // ---------- loop ----------

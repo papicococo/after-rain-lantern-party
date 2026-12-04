@@ -18,6 +18,14 @@ inclusion: always
 | `js/audio.js` | Web Audio synthesis and the sequencer (`AR.Music`) |
 | `js/world.js` | Map data and pre-rendered static layers (`AR.World`) |
 | `js/main.js` | State, input, lighting, characters, HUD, render pipeline |
+| `js/i18n.js` | English / Japanese text (`AR.I18N.t(key)`), language detection |
+
+## Text
+
+- Every player-facing string goes through `js/i18n.js` (`T('key')` in JS, `data-i18n` in HTML).
+  Add both English and Japanese for every new key. Never hard-code display text.
+- Language: `?lang=en|ja`, then the saved choice, then the browser language. `?demo=1` is always
+  English.
 
 ## Art and rendering (HD-2D)
 
@@ -43,3 +51,6 @@ inclusion: always
 - `&home=1` starts the town-wide homecoming, `&mirror=1&mx=..&my=..` enters the puddle world,
   `&p6=1` lights the sixth pumpkin.
 - Runtime errors are written into `#errlog`, so a headless `--dump-dom` run can detect them.
+- `index.html?demo=1` makes the game play itself (about 2.5 minutes, English captions, a closing
+  "Built with Kiro" card) for recording the submission video. The script is `DEMO_SCRIPT` in
+  `js/main.js`; keep it in sync when the map or story changes.
