@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>AFTER RAIN: Lantern Party</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="雨上がりの路地"></canvas>
+
+  <div id="hud">
+    <div id="topbar">
+      <div id="title-small">AFTER RAIN: <span>Lantern Party</span></div>
+      <div id="count">灯り <b id="lit-count">0</b>/5</div>
+      <button id="vol-btn" type="button" aria-label="音量切り替え">音: 大</button>
+    </div>
+
+    <div id="caption" aria-live="polite"><div class="place"></div><div class="who"></div></div>
+    <div id="prompt"></div>
+
+    <div id="tracks" aria-label="曲のパート">
+      <div class="trk on" data-i="0" style="--c:#8fb0ff"><i></i><span>雨だれ</span></div>
+      <div class="trk" data-i="1" style="--c:#e8e2d0"><i></i><span>足踏み</span></div>
+      <div class="trk" data-i="2" style="--c:#c9a0ff"><i></i><span>グラス</span></div>
+      <div class="trk" data-i="3" style="--c:#bfe3ff"><i></i><span>ハミング</span></div>
+      <div class="trk" data-i="4" style="--c:#ff9a3c"><i></i><span>ベース</span></div>
+      <div class="trk" data-i="5" style="--c:#ffe27a"><i></i><span>サビ</span></div>
+      <div class="trk" data-i="6" style="--c:#9fe4ff" hidden><i></i><span>水の声</span></div>
+      <div class="trk" data-i="7" style="--c:#ffd0a0" hidden><i></i><span>みんなの歌</span></div>
+    </div>
+
+    <button id="act-btn" type="button" hidden>灯す</button>
+  </div>
+
+  <div id="title-screen">
+    <div class="t-inner">
+      <h1><small>AFTER RAIN:</small>Lantern Party</h1>
+      <p class="lead">雨上がりの路地。5つのカボチャに灯りをともすと、<br>そこにいた住人と、同じ曲の新しい音が現れる。</p>
+      <ul class="howto">
+        <li><b>PC</b> 移動: 矢印キー / WASD　灯す: Space / Enter</li>
+        <li><b>スマホ</b> タップした場所へ歩く　カボチャをタップで灯す</li>
+        <li><b>音</b> 右上のボタン / M キー</li>
+        <li class="note">次のカボチャに近づくと、そこの音が壁ごしに少し聞こえる。<br>音が出ないときは iPhone のマナーモードを解除してね</li>
+      </ul>
+      <button id="start-btn" type="button">はじめる</button>
+    </div>
+  </div>
+
+  <div id="end-card" hidden>
+    <h2>Lantern Party</h2>
+    <p>5つの灯りで、雨上がりの路地に<br>一曲とパーティーができあがった。</p>
+    <div class="chips">
+      <span style="--c:#8fb0ff">雨だれ</span><span style="--c:#e8e2d0">足踏み</span><span style="--c:#c9a0ff">グラス</span><span style="--c:#bfe3ff">ハミング</span><span style="--c:#ff9a3c">ベース</span><span style="--c:#ffe27a">サビ</span><span style="--c:#ffd0a0">みんなの歌</span>
+    </div>
+    <p class="cat">黒猫は、まだ寝ている。<br>水たまりの中でも、誰かが一緒に踊っていた。<br>その子は、暗い路地の前の水たまりで待っている。</p>
+    <p class="cat">Space（スマホは「踊る」）で一緒に踊れる。拍に合わせると灯りが応える。</p>
+    <div class="btns">
+      <button id="stay-btn" type="button">このまま踊る</button>
+      <button id="restart-btn" type="button">はじめから</button>
+    </div>
+  </div>
+
+  <div id="end-card2" hidden>
+    <h2>6つ目の灯り</h2>
+    <p>暗い路地の子も、ずっとこの曲を聴いていた。<br>水の中でだけ、その路地には灯りがともる。</p>
+    <div class="chips">
+      <span style="--c:#8fb0ff">雨だれ</span><span style="--c:#e8e2d0">足踏み</span><span style="--c:#c9a0ff">グラス</span><span style="--c:#bfe3ff">ハミング</span><span style="--c:#ff9a3c">ベース</span><span style="--c:#ffe27a">サビ</span><span style="--c:#ffd0a0">みんなの歌</span><span style="--c:#9fe4ff">水の声</span>
+    </div>
+    <p class="cat">外へ戻っても、路地は暗いまま。<br>でも入口の水たまりをのぞけば、青い灯りが映っている。</p>
+    <div class="btns">
+      <button id="stay2-btn" type="button">このまま聴く</button>
+      <button id="restart2-btn" type="button">はじめから</button>
+    </div>
+  </div>
+
+  <div id="errlog" hidden></div>
+</div>
+<script>
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('errlog');
+  el.hidden = false; el.textContent += 'ERR: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + '\n';
+});
+</script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
